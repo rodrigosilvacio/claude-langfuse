@@ -1,0 +1,48 @@
+{
+  "name": "langfuse-lab",
+  "version": "1.0.0",
+  "description": "Projeto modelo para testar Langfuse (tracing, sessions, prompts, scores, experiments) com Next.js, Vercel e Supabase",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "seed:prompt": "tsx --env-file=.env.local scripts/seed-prompt.ts",
+    "smoke": "tsx --env-file=.env.local scripts/smoke-chat.ts",
+    "experiment": "tsx --env-file=.env.local scripts/run-experiment.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rodrigosilvacio/claude-langfuse.git"
+  },
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/rodrigosilvacio/claude-langfuse/issues"
+  },
+  "homepage": "https://github.com/rodrigosilvacio/claude-langfuse#readme",
+  "dependencies": {
+    "@langfuse/client": "^6.2.0",
+    "@langfuse/openai": "^6.2.0",
+    "@langfuse/otel": "^6.2.0",
+    "@langfuse/tracing": "^6.2.0",
+    "@opentelemetry/api": "^1.9.1",
+    "@opentelemetry/sdk-trace-node": "^2.12.2",
+    "@supabase/supabase-js": "^2.120.1",
+    "next": "^16.5.3",
+    "openai": "^7.79.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  }
+}
