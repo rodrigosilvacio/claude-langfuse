@@ -116,6 +116,15 @@ Teste rápido sem abrir o navegador (2 turnos na mesma sessão):
 npm run smoke
 ```
 
+## Problemas comuns
+
+| Sintoma | Causa provável |
+| :-- | :-- |
+| 401 ao enviar traces | `LANGFUSE_BASE_URL` da região errada (conta US usa `https://us.cloud.langfuse.com`) ou par de chaves trocado |
+| Public key sem o prefixo `pk-lf-` | Você copiou o ID do projeto. As chaves ficam em **Settings > API Keys** |
+| Traces não aparecem na Vercel | Falta o flush no fim da request (já feito com `after()` em `app/api/chat/route.ts`) |
+| Generation sem versão do prompt | O app usou o fallback do código: rode `npm run seed:prompt` e confira o label |
+
 ## Estrutura do projeto
 
 ```
