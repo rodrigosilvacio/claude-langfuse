@@ -45,3 +45,28 @@ input { flex: 1; background: var(--panel); color: var(--text); border: 1px solid
 input:focus { outline: none; border-color: var(--accent); }
 
 .error { color: #ff7a7a; font-size: 13px; }
+
+/* Guia */
+.guide { max-width: 1040px; gap: 28px; }
+.guide header p { max-width: 720px; line-height: 1.5; }
+.back { color: var(--muted); font-size: 13px; text-decoration: none; }
+.back:hover { color: var(--text); }
+.guide h1 { margin: 8px 0 0; }
+.guide h2 { margin: 0; font-size: 18px; }
+.quick { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; }
+.quick ol { margin: 10px 0 0; padding-left: 20px; line-height: 1.8; color: var(--text); }
+.group .question { margin: 4px 0 12px; color: var(--muted); font-size: 14px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.card h3 { margin: 0; font-size: 15px; }
+.card p { margin: 0; font-size: 14px; line-height: 1.45; }
+.card dl { margin: 0; font-size: 13px; display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; }
+.card dt { color: var(--muted); white-space: nowrap; }
+.card dd { margin: 0; }
+.badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
+.badge.pronto { color: #6ee7a8; border-color: #1f5c3d; }
+.badge.script { color: #93c5fd; border-color: #1e3a6b; }
+.badge.na-ui { color: #fcd34d; border-color: #6b5410; }
+.guide-footer { color: var(--muted); font-size: 13px; padding-bottom: 24px; }
+.guide-footer a, .meta a { color: var(--accent); }

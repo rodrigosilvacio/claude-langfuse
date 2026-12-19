@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 
 type Msg = {
@@ -89,6 +90,7 @@ export default function Home() {
         <span>user: <code>{userId}</code></span>
         <span>session: <code>{sessionId}</code></span>
         <button onClick={() => { setMessages([]); setSessionId(newId("session")); }}>Nova conversa</button>
+        <Link href="/guia">Guia da Langfuse →</Link>
       </div>
 
       <section className="chat">
