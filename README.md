@@ -22,22 +22,21 @@ GitHub Pages só serve arquivos estáticos. Para enviar traces e chamar o LLM é
 
 ## Arquitetura
 
-```
-Navegador (app/page.tsx)
-   │  POST /api/chat  { message, sessionId, userId, history }
-   ▼
-Vercel Function (app/api/chat/route.ts)
-   │  lib/assistant.ts
-   │   ├─ check-input        guardrail   bloqueia prompt injection óbvio
-   │   ├─ retrieve-context   retriever   Supabase full-text ou base local
-   │   ├─ resolvePrompt      Prompt Management (Langfuse, com fallback no código)
-   │   └─ generate-response  generation  OpenAI via @langfuse/openai
-   │
-   ├─▶ Langfuse   (traces via OpenTelemetry, mascarados antes do envio)
-   └─▶ Supabase   (mensagens e feedback, opcional)
+Mapas gerados a partir do código com o [Archify](https://github.com/tt-a1i/archify). A versão interativa, com cada caixa ligada ao arquivo e à linha de origem, está em `/arquitetura` no site.
 
-POST /api/feedback  →  Score "user-feedback" (BOOLEAN) ligado ao trace
-```
+**Visão geral:** quais peças existem e como se conectam.
+
+![Arquitetura do Langfuse Lab](docs/arquitetura/visao-geral.svg)
+
+**Um turno de chat:** o que acontece, em ordem, a cada pergunta.
+
+![Sequência de um turno de chat](docs/arquitetura/turno-de-chat.svg)
+
+**Para onde vai o dado:** onde o dado pessoal é mascarado e onde ainda não é.
+
+![Fluxo de dados e LGPD](docs/arquitetura/dados-lgpd.svg)
+
+Fontes JSON e instruções para regenerar: [docs/arquitetura/](docs/arquitetura/README.md).
 
 Como fica um trace na Langfuse (um trace por turno, uma session por conversa):
 

@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": { "title": "Langfuse Lab: arquitetura", "locale": "pt-BR", "output": "visao-geral.html", "quality_profile": "showcase", "repository":{"url":"https://github.com/rodrigosilvacio/claude-langfuse","provider":"github","revision":"5287aa2e395b8a331da3a1e549f8e9e0f0a9d01e"} },
+  "layout": { "mode": "auto" },
+  "components": [
+    { "id": "browser", "type": "frontend", "label": "Chat no navegador", "sublabel": "userId pseudônimo + sessão", "sources": [{ "path": "app/page.tsx", "line": 35 }, { "path": "app/page.tsx", "line": 53 }] },
+    { "id": "chat", "type": "backend", "label": "POST /api/chat", "sublabel": "Next.js na Vercel", "detail": "Valida com zod, chama handleChatTurn e, depois da resposta, salva mensagens e envia os spans.", "sources": [{ "path": "app/api/chat/route.ts", "line": 20 }] },
+    { "id": "pipeline", "type": "backend", "label": "Pipeline do assistente", "sublabel": "guardrail, busca, prompt, LLM", "sources": [{ "path": "lib/assistant.ts", "line": 45 }, { "path": "lib/assistant.ts", "line": 113 }] },
+    { "id": "guard", "type": "security", "label": "Guardrail", "sublabel": "bloqueia prompt injection", "detail": "Regex local, sem LLM. Se bloquear, a resposta padrão volta sem chamar a OpenAI.", "sources": [{ "path": "lib/assistant.ts", "line": 30 }, { "path": "lib/assistant.ts", "line": 50 }] },
+    { "id": "mask", "type": "security", "label": "Máscara LGPD", "sublabel": "e-mail, CPF, CNPJ, cartão, telefone", "sources": [{ "path": "lib/mask.ts", "line": 8 }, { "path": "lib/otel.ts", "line": 31 }] },
+    { "id": "otel", "type": "backend", "label": "LangfuseSpanProcessor", "sublabel": "OpenTelemetry", "sources": [{ "path": "lib/otel.ts", "line": 22 }, { "path": "instrumentation.ts", "line": 3 }] },
+    { "id": "feedback", "type": "backend", "label": "POST /api/feedback", "sublabel": "👍 / 👎 vira score", "sources": [{ "path": "app/api/feedback/route.ts", "line": 17 }] },
+    { "id": "openai", "type": "external", "label": "OpenAI", "sublabel": "gpt-4o-mini", "icon": "ai", "sources": [{ "path": "lib/assistant.ts", "line": 92 }, { "path": "lib/prompts.ts", "line": 16 }] },
+    { "id": "langfuse", "type": "cloud", "label": "Langfuse Cloud", "sublabel": "traces, prompts, scores", "sources": [{ "path": "lib/prompts.ts", "line": 53 }, { "path": "lib/langfuse.ts", "line": 9 }] },
+    { "id": "supabase", "type": "database", "label": "Supabase Postgres", "sublabel": "knowledge_base, messages, feedback", "detail": "Opcional. Sem Supabase, a busca usa a base local de 8 documentos e nada é persistido.", "sources": [{ "path": "supabase/migrations/0001_init.sql", "line": 5 }, { "path": "lib/supabase.ts", "line": 11 }] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Vercel (servidor)", "wraps": ["chat", "pipeline", "guard", "mask", "otel", "feedback"] }
+  ],
+  "connections": [
+    { "id": "ask", "from": "browser", "to": "chat", "label": "pergunta", "variant": "emphasis", "citations": [{ "path": "app/page.tsx", "line": 53 }] },
+    { "id": "run", "from": "chat", "to": "pipeline", "label": "um turno = um trace", "variant": "emphasis", "citations": [{ "path": "app/api/chat/route.ts", "line": 30 }] },
+    { "id": "check", "from": "pipeline", "to": "guard", "label": "checa entrada", "variant": "security", "citations": [{ "path": "lib/assistant.ts", "line": 50 }] },
+    { "id": "search", "from": "pipeline", "to": "supabase", "label": "busca full-text", "citations": [{ "path": "lib/knowledge.ts", "line": 89 }] },
+    { "id": "getprompt", "from": "pipeline", "to": "langfuse", "label": "prompt production", "citations": [{ "path": "lib/prompts.ts", "line": 53 }] },
+    { "id": "llm", "from": "pipeline", "to": "openai", "label": "chat completion", "variant": "emphasis", "citations": [{ "path": "lib/assistant.ts", "line": 98 }] },
+    { "id": "spans", "from": "pipeline", "to": "otel", "label": "spans", "variant": "dashed", "citations": [{ "path": "lib/assistant.ts", "line": 127 }] },
+    { "id": "masking", "from": "otel", "to": "mask", "label": "mascara dados", "variant": "security", "citations": [{ "path": "lib/otel.ts", "line": 31 }] },
+    { "id": "export", "from": "otel", "to": "langfuse", "label": "exporta após resposta", "variant": "dashed", "citations": [{ "path": "app/api/chat/route.ts", "line": 50 }] },
+    { "id": "save", "from": "chat", "to": "supabase", "label": "salva conversa", "variant": "dashed", "citations": [{ "path": "app/api/chat/route.ts", "line": 36 }] },
+    { "id": "answer", "from": "chat", "to": "browser", "label": "resposta + traceId", "citations": [{ "path": "app/api/chat/route.ts", "line": 44 }] },
+    { "id": "rate", "from": "browser", "to": "feedback", "label": "👍 / 👎", "citations": [{ "path": "app/page.tsx", "line": 75 }] },
+    { "id": "score", "from": "feedback", "to": "langfuse", "label": "score no trace", "citations": [{ "path": "app/api/feedback/route.ts", "line": 27 }] }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "O que a Langfuse recebe", "items": ["Um trace por turno, agrupado por sessão e usuário.", "Spans saem depois da resposta, sem atrasar o usuário."] },
+    { "dot": "amber", "title": "Peças opcionais", "items": ["Sem Supabase, a busca usa 8 documentos locais.", "Sem Langfuse, o prompt usa o fallback do código."] }
+  ]
+}
