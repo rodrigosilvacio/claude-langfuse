@@ -1,0 +1,344 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Um turno de chat, passo a passo",
+    "locale": "pt-BR",
+    "output": "turno-de-chat.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/rodrigosilvacio/claude-langfuse",
+      "provider": "github",
+      "revision": "5287aa2e395b8a331da3a1e549f8e9e0f0a9d01e"
+    }
+  },
+  "participants": [
+    {
+      "id": "user",
+      "type": "frontend",
+      "label": "Navegador",
+      "sublabel": "chat",
+      "sources": [
+        {
+          "path": "app/page.tsx",
+          "line": 53
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "API do lab",
+      "sublabel": "/api/chat",
+      "sources": [
+        {
+          "path": "app/api/chat/route.ts",
+          "line": 20
+        }
+      ]
+    },
+    {
+      "id": "guard",
+      "type": "security",
+      "label": "Guardrail",
+      "sublabel": "regex local",
+      "sources": [
+        {
+          "path": "lib/assistant.ts",
+          "line": 30
+        }
+      ]
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "Supabase",
+      "sublabel": "knowledge_base",
+      "sources": [
+        {
+          "path": "lib/knowledge.ts",
+          "line": 82
+        }
+      ]
+    },
+    {
+      "id": "lf",
+      "type": "cloud",
+      "label": "Langfuse",
+      "sublabel": "prompts e traces",
+      "sources": [
+        {
+          "path": "lib/prompts.ts",
+          "line": 53
+        }
+      ]
+    },
+    {
+      "id": "llm",
+      "type": "external",
+      "label": "OpenAI",
+      "sublabel": "gpt-4o-mini",
+      "icon": "ai",
+      "sources": [
+        {
+          "path": "lib/assistant.ts",
+          "line": 98
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 335,
+      "label": "Proteção e contexto"
+    },
+    {
+      "from": 340,
+      "to": 480,
+      "label": "Geração"
+    },
+    {
+      "from": 495,
+      "to": 660,
+      "label": "Observabilidade"
+    }
+  ],
+  "messages": [
+    {
+      "id": "ask",
+      "from": "user",
+      "to": "api",
+      "y": 170,
+      "label": "pergunta + sessão",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "app/page.tsx",
+          "line": 56
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "from": "api",
+      "to": "guard",
+      "y": 200,
+      "label": "checa injection",
+      "variant": "security",
+      "note": "Se bloquear, responde na hora sem chamar a OpenAI.",
+      "citations": [
+        {
+          "path": "lib/assistant.ts",
+          "line": 50
+        },
+        {
+          "path": "lib/assistant.ts",
+          "line": 60
+        }
+      ]
+    },
+    {
+      "id": "ok",
+      "from": "guard",
+      "to": "api",
+      "y": 260,
+      "label": "liberado",
+      "variant": "return",
+      "citations": [
+        {
+          "path": "lib/assistant.ts",
+          "line": 55
+        }
+      ]
+    },
+    {
+      "id": "search",
+      "from": "api",
+      "to": "db",
+      "y": 290,
+      "label": "busca 3 docs",
+      "citations": [
+        {
+          "path": "lib/knowledge.ts",
+          "line": 89
+        }
+      ]
+    },
+    {
+      "id": "docs",
+      "from": "db",
+      "to": "api",
+      "y": 320,
+      "label": "contexto",
+      "variant": "return",
+      "citations": [
+        {
+          "path": "lib/knowledge.ts",
+          "line": 93
+        }
+      ]
+    },
+    {
+      "id": "prompt",
+      "from": "api",
+      "to": "lf",
+      "y": 350,
+      "label": "prompt production",
+      "note": "Cache de 60s; se falhar, usa o fallback do código.",
+      "citations": [
+        {
+          "path": "lib/prompts.ts",
+          "line": 53
+        }
+      ]
+    },
+    {
+      "id": "pv",
+      "from": "lf",
+      "to": "api",
+      "y": 405,
+      "label": "prompt v1 + config",
+      "variant": "return",
+      "citations": [
+        {
+          "path": "lib/prompts.ts",
+          "line": 64
+        }
+      ]
+    },
+    {
+      "id": "gen",
+      "from": "api",
+      "to": "llm",
+      "y": 435,
+      "label": "chat completion",
+      "variant": "emphasis",
+      "citations": [
+        {
+          "path": "lib/assistant.ts",
+          "line": 98
+        }
+      ]
+    },
+    {
+      "id": "out",
+      "from": "llm",
+      "to": "api",
+      "y": 465,
+      "label": "resposta + tokens",
+      "variant": "return",
+      "citations": [
+        {
+          "path": "lib/assistant.ts",
+          "line": 106
+        }
+      ]
+    },
+    {
+      "id": "reply",
+      "from": "api",
+      "to": "user",
+      "y": 510,
+      "label": "resposta + traceId",
+      "variant": "return",
+      "citations": [
+        {
+          "path": "app/api/chat/route.ts",
+          "line": 44
+        }
+      ]
+    },
+    {
+      "id": "flush",
+      "from": "api",
+      "to": "lf",
+      "y": 540,
+      "label": "trace mascarado",
+      "variant": "dashed",
+      "note": "Enviado depois da resposta: o usuário não espera.",
+      "citations": [
+        {
+          "path": "app/api/chat/route.ts",
+          "line": 50
+        },
+        {
+          "path": "lib/otel.ts",
+          "line": 31
+        }
+      ]
+    },
+    {
+      "id": "thumb",
+      "from": "user",
+      "to": "api",
+      "y": 610,
+      "label": "👍 / 👎",
+      "citations": [
+        {
+          "path": "app/page.tsx",
+          "line": 75
+        }
+      ]
+    },
+    {
+      "id": "score",
+      "from": "api",
+      "to": "lf",
+      "y": 640,
+      "label": "score no trace",
+      "variant": "dashed",
+      "citations": [
+        {
+          "path": "app/api/feedback/route.ts",
+          "line": 27
+        }
+      ]
+    }
+  ],
+  "activations": [
+    {
+      "participant": "api",
+      "from": 170,
+      "to": 510
+    },
+    {
+      "participant": "guard",
+      "from": 200,
+      "to": 260
+    },
+    {
+      "participant": "db",
+      "from": 290,
+      "to": 320
+    },
+    {
+      "participant": "lf",
+      "from": 350,
+      "to": 405
+    },
+    {
+      "participant": "llm",
+      "from": 435,
+      "to": 465
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "O que vira trace",
+      "items": [
+        "Guardrail, busca e geração viram etapas do mesmo trace.",
+        "A geração registra modelo, tokens, custo e versão do prompt."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Caminho de bloqueio",
+      "items": [
+        "Pergunta suspeita encerra o turno no guardrail.",
+        "O bloqueio também fica registrado no trace."
+      ]
+    }
+  ]
+}

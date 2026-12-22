@@ -245,7 +245,8 @@ export default function Guia() {
       ))}
 
       <footer className="guide-footer">
-        Documentação oficial: <a href="https://langfuse.com/docs" target="_blank" rel="noreferrer">langfuse.com/docs</a>
+        Documentação oficial: <a href="https://langfuse.com/docs" target="_blank" rel="noreferrer">langfuse.com/docs</a>.
+        Para ver como o lab usa cada recurso, veja a <Link href="/arquitetura">arquitetura</Link>.
       </footer>
     </main>
   );

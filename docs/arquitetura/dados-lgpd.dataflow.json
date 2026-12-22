@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": { "title": "Para onde vai o dado do usuário", "locale": "pt-BR", "output": "dados-lgpd.html", "quality_profile": "showcase", "repository":{"url":"https://github.com/rodrigosilvacio/claude-langfuse","provider":"github","revision":"5287aa2e395b8a331da3a1e549f8e9e0f0a9d01e"} },
+  "stages": [{ "label": "Origem" }, { "label": "Servidor" }, { "label": "Proteção" }, { "label": "Destino" }],
+  "nodes": [
+    { "id": "msg", "type": "frontend", "label": "Mensagem", "sublabel": "texto livre", "stage": 0, "sources": [{ "path": "app/page.tsx", "line": 56 }] },
+    { "id": "ids", "type": "frontend", "label": "userId e sessão", "sublabel": "IDs aleatórios", "stage": 0, "sources": [{ "path": "app/page.tsx", "line": 22 }, { "path": "app/page.tsx", "line": 35 }] },
+    { "id": "pipe", "type": "backend", "label": "Pipeline", "sublabel": "monta o pedido", "stage": 1, "sources": [{ "path": "lib/assistant.ts", "line": 45 }] },
+    { "id": "spanmask", "type": "security", "label": "Máscara do trace", "sublabel": "maskDeep", "stage": 2, "sources": [{ "path": "lib/otel.ts", "line": 31 }, { "path": "lib/mask.ts", "line": 26 }] },
+    { "id": "dbmask", "type": "security", "label": "Máscara do banco", "sublabel": "maskText", "stage": 2, "sources": [{ "path": "app/api/chat/route.ts", "line": 37 }, { "path": "lib/mask.ts", "line": 21 }] },
+    { "id": "openai", "type": "external", "label": "OpenAI", "sublabel": "texto original", "stage": 3, "icon": "ai", "sources": [{ "path": "lib/assistant.ts", "line": 98 }] },
+    { "id": "langfuse", "type": "cloud", "label": "Langfuse", "sublabel": "dados mascarados", "stage": 3, "sources": [{ "path": "lib/otel.ts", "line": 25 }] },
+    { "id": "supabase", "type": "database", "label": "Supabase", "sublabel": "messages", "stage": 3, "sources": [{ "path": "supabase/migrations/0001_init.sql", "line": 14 }] }
+  ],
+  "flows": [
+    { "id": "f-msg", "from": "msg", "to": "pipe", "label": "pergunta", "variant": "emphasis", "citations": [{ "path": "app/api/chat/route.ts", "line": 30 }] },
+    { "id": "f-ids", "from": "ids", "to": "pipe", "label": "IDs", "citations": [{ "path": "lib/assistant.ts", "line": 119 }] },
+    { "id": "f-raw", "from": "pipe", "to": "openai", "label": "sem máscara", "variant": "emphasis", "detail": "A pergunta e o histórico vão como o usuário escreveu. É o ponto de atenção de LGPD do lab.", "citations": [{ "path": "lib/assistant.ts", "line": 102 }] },
+    { "id": "f-span", "from": "pipe", "to": "spanmask", "label": "spans", "variant": "dashed", "citations": [{ "path": "lib/assistant.ts", "line": 127 }] },
+    { "id": "f-lf", "from": "spanmask", "to": "langfuse", "label": "[EMAIL] [CPF]", "variant": "security", "citations": [{ "path": "lib/otel.ts", "line": 31 }] },
+    { "id": "f-db", "from": "pipe", "to": "dbmask", "label": "pergunta", "variant": "dashed", "citations": [{ "path": "app/api/chat/route.ts", "line": 36 }] },
+    { "id": "f-save", "from": "dbmask", "to": "supabase", "label": "pergunta mascarada", "variant": "security", "citations": [{ "path": "app/api/chat/route.ts", "line": 37 }] },
+    { "id": "f-ans", "from": "pipe", "to": "supabase", "label": "resposta crua", "detail": "A resposta do assistente é salva sem passar por maskText.", "citations": [{ "path": "app/api/chat/route.ts", "line": 38 }] }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "Protegido", "items": ["Trace na Langfuse: máscara em input, output e metadata.", "Banco: pergunta mascarada; usuário identificado só por ID."] },
+    { "dot": "rose", "title": "Pontos de atenção", "items": ["A OpenAI recebe o texto original.", "A resposta é salva sem máscara no Supabase."] }
+  ]
+}
