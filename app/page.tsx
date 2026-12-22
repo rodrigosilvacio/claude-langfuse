@@ -92,6 +92,7 @@ export default function Home() {
         <button onClick={() => { setMessages([]); setSessionId(newId("session")); }}>Nova conversa</button>
         <Link href="/guia">Guia da Langfuse →</Link>
         <Link href="/arquitetura">Arquitetura →</Link>
+        <a href="/governanca">Governança de IA →</a>
       </div>
 
       <section className="chat">

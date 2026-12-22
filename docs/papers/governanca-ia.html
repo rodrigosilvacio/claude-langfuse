@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Governança de IA na prática: ISO/IEC 42001, Langfuse e Archify</title>
+<style>
+@page { size: A4; margin: 18mm 18mm 20mm 18mm; }
+@page :first { margin: 0; }
+:root { --ink:#0f172a; --muted:#475569; --line:#e2e8f0; --accent:#0e7490; --accent2:#7c3aed; --soft:#f1f5f9; --warn:#b45309; }
+* { box-sizing: border-box; }
+body { font-family: "Inter", sans-serif; color: var(--ink); font-size: 10.2pt; line-height: 1.55; margin: 0; }
+h1,h2,h3 { font-family: "Inter Display","Inter",sans-serif; line-height: 1.2; margin: 0; }
+h2 { font-size: 19pt; margin: 0 0 4mm; letter-spacing: -0.01em; }
+h3 { font-size: 11.5pt; margin: 5mm 0 2mm; }
+p { margin: 0 0 3mm; }
+a { color: var(--accent); text-decoration: none; }
+.kicker { font-size: 8pt; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 2mm; }
+.section { page-break-before: always; }
+.lead { font-size: 11.5pt; color: var(--muted); margin-bottom: 5mm; }
+
+/* Capa */
+.cover { height: 297mm; background: #0b1220; color: #e2e8f0; padding: 26mm 22mm; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+.cover::after { content:""; position:absolute; right:-60mm; top:-40mm; width:180mm; height:180mm; border-radius:50%; background: radial-gradient(circle, rgba(14,116,144,.55), rgba(124,58,237,.15) 55%, transparent 70%); }
+.cover .tag { font-size: 9pt; letter-spacing: .2em; text-transform: uppercase; color: #67e8f9; font-weight: 700; position: relative; z-index: 1; }
+.cover h1 { font-size: 34pt; color: #fff; margin: 14mm 0 6mm; max-width: 150mm; position: relative; z-index: 1; letter-spacing: -0.02em; }
+.cover .sub { font-size: 13pt; color: #cbd5e1; max-width: 140mm; position: relative; z-index: 1; }
+.pillars { display: flex; gap: 5mm; margin-top: 18mm; position: relative; z-index: 1; }
+.pillar { flex: 1; border: 1px solid #334155; border-radius: 3mm; padding: 5mm; background: rgba(15,23,42,.7); }
+.pillar b { display:block; color:#fff; font-size: 12pt; margin-bottom: 1.5mm; }
+.pillar span { font-size: 9pt; color: #94a3b8; }
+.cover .foot { margin-top: auto; position: relative; z-index: 1; font-size: 9.5pt; color: #94a3b8; border-top: 1px solid #334155; padding-top: 5mm; display:flex; justify-content: space-between; }
+.cover .foot b { color: #fff; }
+
+/* Blocos */
+.thesis { background: var(--soft); border-left: 3px solid var(--accent); padding: 4mm 5mm; border-radius: 0 2mm 2mm 0; margin: 4mm 0 5mm; font-size: 11pt; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin: 4mm 0; }
+.card { border: 1px solid var(--line); border-radius: 2.5mm; padding: 4mm; }
+.card .n { font-size: 8pt; font-weight: 700; color: var(--accent); letter-spacing: .1em; text-transform: uppercase; }
+.card b { display:block; font-size: 11pt; margin: 1mm 0 1.5mm; }
+.card p { font-size: 9.3pt; color: var(--muted); margin: 0; }
+table { width: 100%; border-collapse: collapse; margin: 3mm 0 5mm; font-size: 9.2pt; page-break-inside: avoid; }
+th { text-align: left; font-size: 8pt; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); border-bottom: 1.5px solid var(--ink); padding: 2mm 2.5mm; }
+td { border-bottom: 1px solid var(--line); padding: 1.8mm 2.5mm; vertical-align: top; }
+td:first-child { font-weight: 600; }
+ul { margin: 0 0 3mm; padding-left: 5mm; }
+li { margin-bottom: 1.2mm; }
+.note { border: 1px solid #fcd34d; background: #fffbeb; border-radius: 2mm; padding: 3.5mm 4.5mm; font-size: 9.3pt; margin: 4mm 0; page-break-inside: avoid; }
+.note b { color: var(--warn); }
+figure { margin: 3mm 0; break-inside: avoid; }
+figure img { display:block; width: 100%; height: 62mm; object-fit: contain; background:#f8fafc; border: 1px solid var(--line); border-radius: 2mm; }
+figcaption { font-size: 8pt; color: var(--muted); margin-top: 1.5mm; }
+.pdca { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 4mm 0; }
+.pdca div { border-radius: 2mm; padding: 3mm; background: var(--soft); font-size: 9pt; }
+.pdca b { display: block; font-size: 10.5pt; color: var(--accent); margin-bottom: 1mm; }
+.links { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5mm; margin: 4mm 0; }
+.link { border: 1px solid var(--line); border-radius: 2.5mm; padding: 3.5mm 4mm; page-break-inside: avoid; }
+.link b { display: block; font-size: 10.5pt; }
+.link span { display:block; font-size: 8.8pt; color: var(--muted); margin: .8mm 0 1.2mm; }
+.link a { font-size: 8.6pt; word-break: break-all; }
+.link.hero { grid-column: 1 / -1; background: #0b1220; border-color: #0b1220; color: #e2e8f0; }
+.link.hero span { color: #94a3b8; }
+.link.hero a { color: #67e8f9; font-size: 11pt; }
+.timeline { display: grid; grid-template-columns: repeat(3,1fr); gap: 4mm; margin: 4mm 0; }
+.timeline .card b { font-size: 10.5pt; }
+.timeline ul { font-size: 9pt; color: var(--muted); margin: 0; }
+.author { margin-top: 8mm; border-top: 1px solid var(--line); padding-top: 4mm; font-size: 9pt; color: var(--muted); }
+.author b { color: var(--ink); }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="tag">White paper · Governança de IA</div>
+  <h1>Governança de IA na prática: da norma à evidência</h1>
+  <div class="sub">Como a ISO/IEC 42001, a observabilidade com Langfuse e a documentação verificável com Archify formam um sistema de governança que acelera, em vez de frear, a adoção de IA.</div>
+  <div class="pillars">
+    <div class="pillar"><b>ISO/IEC 42001</b><span>O que governar: o sistema de gestão de IA</span></div>
+    <div class="pillar"><b>Langfuse</b><span>A prova: cada execução de IA vira evidência</span></div>
+    <div class="pillar"><b>Archify</b><span>A clareza: arquitetura documentada e verificável</span></div>
+  </div>
+  <div class="foot"><div><b>Rodrigo Silva</b> · CIO, Tecnologia, Dados e IA</div><div>Dezembro de 2026</div></div>
+</section>
+
+<section>
+  <div class="kicker">Resumo executivo</div>
+  <h2>Governança de IA não é um documento. É um sistema que produz evidência.</h2>
+  <p class="lead">Em 2027, a pergunta dos conselhos deixa de ser "estamos usando IA?" e passa a ser "conseguimos provar que usamos IA com controle?".</p>
+  <p>A maioria das organizações já tem políticas de IA. Poucas conseguem responder, com dados, o que um agente respondeu para um cliente, qual versão do prompt estava em produção, quanto custou e se a qualidade caiu depois da última mudança. Essa lacuna entre política e prova é onde a governança falha.</p>
+  <div class="thesis"><b>A tese deste paper:</b> governança efetiva combina três camadas. A <b>norma</b> define o que precisa ser controlado. A <b>observabilidade</b> gera a evidência de que o controle funciona. A <b>documentação viva</b> torna o sistema compreensível para quem decide e para quem audita.</div>
+  <div class="grid3">
+    <div class="card"><div class="n">Camada 1 · Norma</div><b>ISO/IEC 42001</b><p>Estrutura o sistema de gestão de IA: papéis, riscos, avaliação de impacto, controles, monitoramento e melhoria contínua.</p></div>
+    <div class="card"><div class="n">Camada 2 · Evidência</div><b>Langfuse</b><p>Registra cada execução (entrada, saída, prompt, custo, qualidade) e transforma o comportamento da IA em dado auditável.</p></div>
+    <div class="card"><div class="n">Camada 3 · Clareza</div><b>Archify</b><p>Gera diagramas e páginas executivas a partir do código, com cada elemento ligado à linha que o comprova.</p></div>
+  </div>
+  <h3>Para quem é este documento</h3>
+  <ul>
+    <li><b>Conselheiros e executivos</b> que precisam supervisionar o uso de IA sem entrar no detalhe técnico.</li>
+    <li><b>CIOs, CTOs e líderes de dados</b> que vão operacionalizar a governança no dia a dia.</li>
+    <li><b>Times de risco, compliance e auditoria</b> que precisam de evidência, não de promessas.</li>
+  </ul>
+  <h3>O que você leva daqui</h3>
+  <ul>
+    <li>Uma visão objetiva do que a ISO/IEC 42001 pede.</li>
+    <li>Como a Langfuse e o Archify geram a evidência e a documentação que a norma espera.</li>
+    <li>Um laboratório funcionando para experimentar, com links para todos os artefatos.</li>
+    <li>Um plano de 90 dias para sair da política e chegar à prática.</li>
+  </ul>
+</section>
+
+<section class="section">
+  <div class="kicker">Tema 1 · A norma</div>
+  <h2>ISO/IEC 42001: o sistema de gestão de IA</h2>
+  <p class="lead">Publicada em dezembro de 2023, é a primeira norma internacional certificável para sistemas de gestão de IA, organizada no ciclo PDCA.</p>
+  <p>A ISO/IEC 42001 faz pela IA o que a ISO/IEC 27001 fez pela segurança da informação: define um <b>sistema de gestão</b> (AIMS) que a organização estabelece, opera, monitora e melhora. Vale para quem desenvolve, fornece ou usa IA.</p>
+  <div class="pdca">
+    <div><b>Planejar</b>Contexto, partes interessadas, política de IA, riscos e avaliação de impacto.</div>
+    <div><b>Fazer</b>Recursos, competências, comunicação, informação documentada e controle operacional.</div>
+    <div><b>Verificar</b>Monitoramento, medição, auditoria interna e análise crítica pela direção.</div>
+    <div><b>Agir</b>Tratamento de não conformidades e melhoria contínua.</div>
+  </div>
+  <h3>O que a norma pede, em linguagem executiva</h3>
+  <table>
+    <tr><th style="width:30%">Requisito (cláusulas 4 a 10)</th><th>O que significa na prática</th></tr>
+    <tr><td>Contexto e liderança (4 e 5)</td><td>Saber onde a IA é usada, quem é afetado, e ter uma política de IA aprovada pela alta direção, com papéis definidos.</td></tr>
+    <tr><td>Planejamento (6)</td><td>Avaliar riscos de IA e o impacto dos sistemas sobre pessoas e sociedade, e definir objetivos mensuráveis.</td></tr>
+    <tr><td>Apoio (7)</td><td>Garantir competência, conscientização e <b>informação documentada</b> sobre os sistemas de IA.</td></tr>
+    <tr><td>Operação (8)</td><td>Controlar o ciclo de vida dos sistemas: mudanças, fornecedores e tratamento dos riscos identificados.</td></tr>
+    <tr><td>Avaliação de desempenho (9)</td><td>Monitorar e medir se os sistemas e os controles funcionam, com auditoria interna e análise crítica.</td></tr>
+    <tr><td>Melhoria (10)</td><td>Corrigir desvios e melhorar continuamente, com registro das ações.</td></tr>
+  </table>
+  <p>O <b>Anexo A</b> traz controles de referência sobre políticas, recursos, avaliação de impacto, ciclo de vida, dados, transparência, uso responsável e terceiros; a organização escolhe e justifica os aplicáveis. Complementares: ISO/IEC 23894 (riscos) e ISO/IEC 42005 (impacto).</p>
+  <div class="note"><b>O ponto central:</b> a norma exige que a organização <b>demonstre</b> que monitora e controla seus sistemas de IA. Política sem registro não passa em auditoria.</div>
+</section>
+
+<section class="section">
+  <div class="kicker">Tema 2 · A evidência</div>
+  <h2>Langfuse: a torre de controle das aplicações de IA</h2>
+  <p class="lead">Plataforma de engenharia de LLM com núcleo open source, que pode rodar na nuvem ou na infraestrutura da própria organização.</p>
+  <p>Aplicações de IA são probabilísticas: a mesma pergunta pode gerar respostas diferentes, e uma mudança de prompt pode alterar o comportamento de todo um agente. Sem registro, ninguém sabe o que aconteceu. A Langfuse resolve isso com quatro capacidades.</p>
+  <table>
+    <tr><th style="width:24%">Capacidade</th><th style="width:40%">O que faz</th><th>Pergunta de governança que responde</th></tr>
+    <tr><td>Observabilidade</td><td>Registra cada execução como um <i>trace</i>: entrada, saída, etapas, tempo, tokens, custo e erros, agrupados por sessão e usuário.</td><td>O que a IA respondeu para este cliente, e por quê?</td></tr>
+    <tr><td>Gestão de prompts</td><td>Tira o prompt do código, com versões, rótulos (produção, teste) e histórico. Cada resposta aponta a versão que a gerou.</td><td>Quem mudou o comportamento do agente, e quando?</td></tr>
+    <tr><td>Avaliação</td><td>Scores de usuários, avaliadores automáticos e revisão humana; datasets e experimentos para comparar versões.</td><td>A qualidade caiu depois da última mudança?</td></tr>
+    <tr><td>Métricas</td><td>Painéis de custo, latência e qualidade por caso de uso, modelo e versão.</td><td>Quanto custa cada caso de uso, e vale o investimento?</td></tr>
+  </table>
+  <h3>Por que isso é governança, e não só engenharia</h3>
+  <ul>
+    <li><b>Rastreabilidade:</b> cada decisão da IA pode ser reconstruída, o que sustenta auditoria, investigação de incidentes e revisão de decisões automatizadas.</li>
+    <li><b>Controle de mudanças:</b> prompts versionados e rotulados criam um processo de liberação, com volta rápida em caso de problema.</li>
+    <li><b>Qualidade medida:</b> substitui percepção e anedota por indicadores por versão.</li>
+    <li><b>Privacidade:</b> o SDK permite mascarar dados pessoais (e-mail, CPF, telefone) antes do envio, e o modelo self-hosted mantém o dado em casa.</li>
+  </ul>
+  <div class="note"><b>Limite importante:</b> a Langfuse registra e mede, mas não define o que é aceitável. Quem aprova mudanças, quais riscos são toleráveis e quando um humano precisa revisar continua sendo decisão da organização. Os próprios registros também viram um ativo sensível: defina retenção e acesso.</div>
+</section>
+
+<section class="section">
+  <div class="kicker">Tema 3 · A clareza</div>
+  <h2>Archify: documentação que prova o que mostra</h2>
+  <p class="lead">Skill open source (Apache 2.0) para agentes de IA como Claude Code, Cursor e Codex, que transforma ideias, documentos ou código em diagramas interativos e páginas executivas.</p>
+  <p>Toda auditoria pergunta: "como esse sistema funciona?". Na maioria das empresas, a resposta é um diagrama desatualizado num slide. O Archify muda isso: o agente lê o código, descreve o sistema em um formato estruturado e a ferramenta valida tudo antes de gerar um HTML único, que abre offline e pode ser compartilhado.</p>
+  <h3>Como funciona</h3>
+  <table>
+    <tr><th style="width:22%">Etapa</th><th>O que acontece</th></tr>
+    <tr><td>Descrever</td><td>Você pede em linguagem natural: "diagrame a arquitetura deste sistema".</td></tr>
+    <tr><td>Gerar</td><td>O agente escreve uma descrição estruturada (JSON) com componentes, conexões e as linhas de código que comprovam cada uma.</td></tr>
+    <tr><td>Validar</td><td>A ferramenta checa estrutura, layout e referências ao código, e testa o resultado num navegador real.</td></tr>
+    <tr><td>Entregar</td><td>Só um arquivo que passou em todas as checagens substitui a versão anterior.</td></tr>
+  </table>
+  <h3>O que gera</h3>
+  <ul>
+    <li><b>10 tipos de diagrama:</b> arquitetura, sequência, fluxo de dados, workflow, ciclo de vida, modelo de dados, classes, árvore, linha do tempo e waterfall.</li>
+    <li><b>Explainers:</b> páginas de resposta com a conclusão primeiro, ideais para comitês e conselhos.</li>
+    <li><b>Diagnóstico de código:</b> acoplamento, dependências circulares e pontos de complexidade.</li>
+    <li><b>Apresentações:</b> narração guiada, vídeo e PowerPoint editável.</li>
+  </ul>
+  <figure>
+    <img src="dados-lgpd-light.svg" alt="Fluxo de dados e LGPD">
+    <figcaption>Exemplo real gerado com Archify no laboratório: o fluxo de dados mostra onde o dado pessoal é mascarado e revelou dois pontos de atenção de LGPD que o texto do README não mostrava.</figcaption>
+  </figure>
+</section>
+
+<section class="section">
+  <div class="kicker">Integração</div>
+  <h2>Como as três camadas se conectam</h2>
+  <p class="lead">A norma pede, a Langfuse comprova, o Archify explica. A tabela abaixo mostra exemplos de evidência para cada requisito.</p>
+  <table>
+    <tr><th style="width:25%">Requisito da ISO/IEC 42001</th><th style="width:38%">Evidência com Langfuse</th><th>Evidência com Archify</th></tr>
+    <tr><td>Avaliação de riscos e impacto (6)</td><td>Datasets com casos sensíveis e experimentos que mostram o comportamento real do sistema.</td><td>Fluxo de dados mostrando onde há dado pessoal e onde ele é protegido.</td></tr>
+    <tr><td>Informação documentada (7.5)</td><td>Histórico de prompts e traces como registro do comportamento.</td><td>Arquitetura gerada do código, com referência de arquivo e linha.</td></tr>
+    <tr><td>Controle operacional e mudanças (8)</td><td>Prompts versionados com rótulos de produção; guardrails registrados no trace.</td><td>Comparação antes e depois da arquitetura em cada mudança relevante.</td></tr>
+    <tr><td>Monitoramento e medição (9.1)</td><td>Scores, custo, latência e qualidade por versão.</td><td>Waterfall com os tempos medidos de cada etapa.</td></tr>
+    <tr><td>Auditoria e análise crítica (9.2 e 9.3)</td><td>Painéis e traces que o auditor consulta diretamente.</td><td>Explainer executivo para o comitê, com conclusão e fontes.</td></tr>
+    <tr><td>Melhoria contínua (10)</td><td>Experimentos comparando versões antes de promover.</td><td>Diagnóstico de código e alerta quando o código diverge do diagrama.</td></tr>
+  </table>
+  <figure>
+    <img src="visao-geral-light.svg" alt="Arquitetura do laboratório">
+    <figcaption>Arquitetura do laboratório gerada com Archify: chat, guardrail, máscara LGPD, Langfuse, OpenAI e Supabase. No HTML interativo, cada caixa abre o código de origem.</figcaption>
+  </figure>
+  <div class="note"><b>Aviso:</b> ferramentas não certificam. Langfuse e Archify produzem evidência e documentação que apoiam um sistema de gestão, mas a conformidade com a ISO/IEC 42001 depende de política, processos, pessoas e auditoria por organismo acreditado.</div>
+</section>
+
+<section class="section">
+  <div class="kicker">Experimente</div>
+  <h2>Um laboratório aberto para testar na prática</h2>
+  <p class="lead">Construí um laboratório funcionando, com assistente de IA instrumentado com Langfuse e documentado com Archify. Todos os artefatos abaixo estão públicos.</p>
+  <div class="links">
+    <div class="link hero"><b>Langfuse Lab: experimente a ferramenta</b><span>Converse com o assistente, avalie as respostas com 👍 / 👎 e veja como cada interação vira um trace auditável.</span><a href="https://claude-langfuse.vercel.app">claude-langfuse.vercel.app</a></div>
+    <div class="link"><b>Guia da Langfuse</b><span>Todos os recursos da Langfuse, com onde testar cada um.</span><a href="https://claude-langfuse.vercel.app/guia">claude-langfuse.vercel.app/guia</a></div>
+    <div class="link"><b>Arquitetura interativa (Archify)</b><span>Três mapas gerados do código: visão geral, turno de chat e fluxo LGPD.</span><a href="https://claude-langfuse.vercel.app/arquitetura">claude-langfuse.vercel.app/arquitetura</a></div>
+    <div class="link"><b>Explainer: governança de IA (Archify)</b><span>Página executiva sobre o papel da Langfuse na governança.</span><a href="https://claude-langfuse.vercel.app/governanca">claude-langfuse.vercel.app/governanca</a></div>
+    <div class="link"><b>Código-fonte do laboratório</b><span>Repositório público com README, roteiro de testes e notas de LGPD.</span><a href="https://github.com/rodrigosilvacio/claude-langfuse">github.com/rodrigosilvacio/claude-langfuse</a></div>
+    <div class="link"><b>Diagrama: visão geral</b><span>Componentes e conexões, em HTML interativo.</span><a href="https://claude-langfuse.vercel.app/arquitetura/visao-geral.html">claude-langfuse.vercel.app/arquitetura/visao-geral.html</a></div>
+    <div class="link"><b>Diagrama: turno de chat</b><span>Sequência do guardrail ao score.</span><a href="https://claude-langfuse.vercel.app/arquitetura/turno-de-chat.html">claude-langfuse.vercel.app/arquitetura/turno-de-chat.html</a></div>
+    <div class="link"><b>Diagrama: fluxo de dados e LGPD</b><span>Onde o dado é mascarado e os pontos de atenção.</span><a href="https://claude-langfuse.vercel.app/arquitetura/dados-lgpd.html">claude-langfuse.vercel.app/arquitetura/dados-lgpd.html</a></div>
+    <div class="link"><b>Fontes dos diagramas</b><span>Arquivos editáveis e instruções para regenerar.</span><a href="https://github.com/rodrigosilvacio/claude-langfuse/tree/main/docs/arquitetura">github.com/rodrigosilvacio/claude-langfuse/tree/main/docs/arquitetura</a></div>
+    <div class="link"><b>Referências oficiais</b><span>Langfuse, Archify e a norma.</span><a href="https://langfuse.com/docs">langfuse.com/docs</a><br><a href="https://github.com/tt-a1i/archify">github.com/tt-a1i/archify</a><br><a href="https://www.iso.org/standard/81230.html">iso.org/standard/81230.html</a></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="kicker">Plano de ação</div>
+  <h2>Da política à prática em 90 dias</h2>
+  <p class="lead">Comece pequeno, com um caso de uso real, e escale com evidência. Governança madura é construída por ciclos, como faixa no jiu-jitsu: disciplina, prática e evolução contínua.</p>
+  <div class="timeline">
+    <div class="card"><div class="n">Dias 1 a 30</div><b>Enxergar</b><ul><li>Inventariar os usos de IA e escolher um caso piloto.</li><li>Instrumentar 100% das execuções com traces.</li><li>Ligar a máscara de dados pessoais.</li><li>Gerar a arquitetura do piloto com Archify.</li></ul></div>
+    <div class="card"><div class="n">Dias 31 a 60</div><b>Controlar</b><ul><li>Aprovar a política de IA e os papéis (RACI).</li><li>Versionar prompts com rótulo de produção.</li><li>Coletar feedback como score.</li><li>Fazer a avaliação de risco e impacto do piloto.</li></ul></div>
+    <div class="card"><div class="n">Dias 61 a 90</div><b>Medir e decidir</b><ul><li>Criar um dataset com casos reais e rodar experimentos.</li><li>Levar o painel de custo e qualidade ao comitê.</li><li>Fazer a análise de lacunas frente à ISO/IEC 42001.</li><li>Decidir escalar, ajustar ou parar.</li></ul></div>
+  </div>
+  <h3>Indicadores para acompanhar</h3>
+  <table>
+    <tr><th style="width:35%">Indicador</th><th>Por que importa</th></tr>
+    <tr><td>% de execuções de IA com trace</td><td>Mede a cobertura da evidência. A meta é 100% nos sistemas em produção.</td></tr>
+    <tr><td>% de prompts versionados fora do código</td><td>Mede o controle de mudanças sobre o comportamento da IA.</td></tr>
+    <tr><td>Score de qualidade por versão</td><td>Mostra se as mudanças melhoram ou pioram o sistema.</td></tr>
+    <tr><td>Custo por caso de uso</td><td>Conecta a IA ao resultado de negócio e ao orçamento.</td></tr>
+    <tr><td>Sistemas com arquitetura documentada</td><td>Mede a prontidão para auditoria e a transferência de conhecimento.</td></tr>
+  </table>
+  <div class="thesis"><b>A mensagem final:</b> governança não pode matar a velocidade. Feita com evidência automática e documentação viva, ela cria os trilhos seguros que permitem à organização inovar com IA, e escalar com confiança.</div>
+  <div class="author"><b>Rodrigo Silva</b> · CIO, Tecnologia, Dados e Inteligência Artificial · Mentor e instrutor de IA aplicada para executivos · <a href="https://www.linkedin.com/in/rodrigosilvacio">linkedin.com/in/rodrigosilvacio</a><br>Este documento tem caráter educacional e não constitui consultoria de certificação.</div>
+</section>
+
+</body>
+</html>
