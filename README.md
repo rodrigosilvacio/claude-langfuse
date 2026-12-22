@@ -38,6 +38,8 @@ Mapas gerados a partir do código com o [Archify](https://github.com/tt-a1i/arch
 
 Fontes JSON e instruções para regenerar: [docs/arquitetura/](docs/arquitetura/README.md).
 
+**Governança de IA:** uma página executiva sobre o papel da Langfuse na governança, publicada em `/governanca` (fonte em `docs/explainers/governanca-ia.archify.md`).
+
 Como fica um trace na Langfuse (um trace por turno, uma session por conversa):
 
 ```
